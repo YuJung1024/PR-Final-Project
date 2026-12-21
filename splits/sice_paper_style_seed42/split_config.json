@@ -1,0 +1,38 @@
+{
+  "protocol": "new random scene-level 7:1:2 split; NOT original authors exact split",
+  "seed": 42,
+  "scene_counts": {
+    "train": 412,
+    "val": 59,
+    "test": 118
+  },
+  "exposure_counts": {
+    "train": 3358,
+    "val": 453,
+    "test": 989
+  },
+  "part_counts": {
+    "train": {
+      "Dataset_Part1": 250,
+      "Dataset_Part2": 162
+    },
+    "val": {
+      "Dataset_Part1": 34,
+      "Dataset_Part2": 25
+    },
+    "test": {
+      "Dataset_Part1": 76,
+      "Dataset_Part2": 42
+    }
+  },
+  "all_scene_count": 589,
+  "all_exposure_count": 4800,
+  "total_quality_triplets": 589,
+  "triplet_fallbacks": 135,
+  "scene_overlap": false,
+  "check_files": true,
+  "quality_selection": "darkest / brightness median / brightest above medium with bright_fraction <= threshold, else brightest",
+  "bright_fraction_max": 0.15,
+  "manifest_sha256": "fcb52f348e0c4772638267d3e9ca34f1d3456d666297cc0800e666dd70e50561",
+  "warning": "All upstream pretrained weights used for paper-style test must be trained without any exposure from these test scenes."
+}
