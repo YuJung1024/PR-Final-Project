@@ -87,7 +87,9 @@ class SICEPaperDataset:
                             im = im.transpose(Image.Transpose.ROTATE_270 if hasattr(Image, 'Transpose') else Image.ROTATE_270)  # CW 90
                         elif parts[1] == '212':
                             im = im.transpose(Image.Transpose.ROTATE_90 if hasattr(Image, 'Transpose') else Image.ROTATE_90)  # CCW 90
+                    # resize to 256 × 256 using Bicubic Interpolation
                     im = im.resize((image_size, image_size), Image.Resampling.BICUBIC if hasattr(Image, 'Resampling') else Image.BICUBIC)
+                    # normalize to [0, 1]
                     rgb = np.asarray(im, dtype=np.float32).copy()/255.
                 return torch.from_numpy(rgb).permute(2, 0, 1).contiguous()
             def __getitem__(self, i):

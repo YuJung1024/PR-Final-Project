@@ -22,7 +22,7 @@ def make_features(x, variant):
     base = original_features(x)
     if variant == 'base':
         return base
-    # All exposure statistics are computed from INPUT ONLY, never the GT.
+    # All exposure statistics are computed from input only
     # x is already the 256x256 image returned by SICEPaperDataset.
     y = .2126 * x[:, 0:1] + .7152 * x[:, 1:2] + .0722 * x[:, 2:3]
     b, _, h, w = y.shape

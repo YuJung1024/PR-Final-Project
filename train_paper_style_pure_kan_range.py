@@ -21,7 +21,7 @@ from sice_paper_style_adapter import SICEPaperDataset, read_csv
 
 
 class CubicSplineKANLayer(nn.Module):
-    """Channel-wise sum of uniform cubic B-splines, no convolution or linear layer."""
+    """Channel-wise sum of uniform cubic B-splines"""
     def __init__(self, in_dim, out_dim, grid=12, initial_std=.015, zero=False):
         super().__init__()
         self.in_dim=in_dim; self.out_dim=out_dim; self.grid=grid
@@ -59,14 +59,14 @@ class PureKAN(nn.Module):
 
 
 def features(x):
-    """Fixed nonlearned 11-channel features."""
+    """11-channel features."""
     b,c,h,w=x.shape
     y=(x[:,0:1]*.2126+x[:,1:2]*.7152+x[:,2:3]*.0722)
     a5=F.avg_pool2d(y,5,1,2)
     a21=F.avg_pool2d(y,21,1,10)
     # 8x8 spatial mean approximations, no learned weights.
     a8=F.interpolate(F.adaptive_avg_pool2d(y,(8,8)),size=(h,w),mode='bilinear',align_corners=False)
-    contrast=((y-a21)*.5+.5).clamp(0,1)
+    contrast=((y-a21)*.5+.5).clamp(0,1) ##contrast use 21*21 patch
     saturation=x.amax(dim=1,keepdim=True)-x.amin(dim=1,keepdim=True)
     coordx=torch.linspace(0,1,w,device=x.device,dtype=x.dtype).view(1,1,1,w).expand(b,1,h,w)
     coordy=torch.linspace(0,1,h,device=x.device,dtype=x.dtype).view(1,1,h,1).expand(b,1,h,w)

@@ -44,11 +44,6 @@ def load_rgb(root, rel, max_side):
 
 
 def make_features_safe(x_cpu):
-    """x_cpu: [1,3,H,W] on CPU; output [1,15,H,W] on CPU.
-
-    Matches global KAN feature definitions. NumPy uses all input pixels,
-    with no extra resampling or approximation for quantile features.
-    """
     base = base_features(x_cpu)
     y = (0.2126 * x_cpu[:, 0:1] +
          0.7152 * x_cpu[:, 1:2] +
@@ -65,7 +60,6 @@ def make_features_safe(x_cpu):
 
 
 def infer_from_features(model, x_cpu, feature_cpu, device, chunk):
-    """Move only feature/pixel chunks to CUDA, return full prediction on CPU."""
     _, _, height, width = x_cpu.shape
     total = height * width
     output = torch.empty((total, 3), dtype=torch.float32, device='cpu')
@@ -174,7 +168,6 @@ def main():
             if saved_previews < args.preview_images:
                 previews.append(pred)
             del pred
-        # Commit each finished sample before processing the next one.
         with csv_path.open('a', newline='', encoding='utf-8') as fh:
             writer = csv.DictWriter(fh, fieldnames=FIELDS)
             if fh.tell() == 0: writer.writeheader()
@@ -183,14 +176,12 @@ def main():
         completed.append({k: str(v) for k, v in rec.items()})
         done_keys.add(rel)
         if saved_previews < args.preview_images:
-            # Input | GT | MLP | KAN | FT, preserving native proportions.
             from PIL import ImageDraw
             pil_images = []
             for img in previews:
                 a = (img.clamp(0, 1).permute(1, 2, 0).numpy() * 255).round().astype(np.uint8)
                 pil_images.append(Image.fromarray(a, mode='RGB'))
             w, h = pil_images[0].size
-            # Comparison previews are capped for practical file size only.
             scale = min(1.0, 512.0 / max(w, h))
             if scale < 1.0:
                 pil_images = [im.resize((max(1,round(w*scale)), max(1,round(h*scale)))) for im in pil_images]

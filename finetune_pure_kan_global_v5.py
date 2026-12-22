@@ -82,7 +82,6 @@ def main():
     if len(val_ds) != 453 or len(train_ds) != 3358:
         raise RuntimeError('Unexpected train/val sizes {} / {}'.format(len(train_ds), len(val_ds)))
 
-    # Do not create output until the epoch-0 baseline is checked.
     start_val = evaluate(model, val_ds, device, a.chunk)
     print('EPOCH 0', json.dumps(start_val), flush=True)
     expected = 665.26

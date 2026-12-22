@@ -38,13 +38,17 @@ def pred_model(name,model,x,chunk):
 def scores(p,y):
     a=p.detach().float().clamp(0,1).cpu().numpy().transpose(1,2,0)
     b=y.detach().float().clamp(0,1).cpu().numpy().transpose(1,2,0)
+    # mse255
     mse=float(np.mean(((a.astype(np.float64)-b.astype(np.float64))*255.)**2))
+
+    # Compute the predicted image luminance (Y) using BT.709 coefficients
     lum_a=.2126*a[:,:,0]+.7152*a[:,:,1]+.0722*a[:,:,2]
     lum_b=.2126*b[:,:,0]+.7152*b[:,:,1]+.0722*b[:,:,2]
     return {'mse255':mse,'psnr':10*math.log10(65025/max(mse,1e-12)),
             'ssim':float(structural_similarity(a,b,data_range=1.,channel_axis=2)),
             'luma_mae255':float(np.abs(lum_a-lum_b).mean()*255)}
 
+# Group the evaluation metrics by scene and then compute the scene-macro average
 def macro(rows,name):
     byscene=defaultdict(list)
     for r in rows: byscene[r['scene_id']].append(r)
@@ -73,9 +77,11 @@ def to_pil(t):
     a=(t.detach().float().clamp(0,1).cpu().numpy().transpose(1,2,0)*255).round().astype(np.uint8)
     return Image.fromarray(a,'RGB')
 
+# Generate preview comparison images when save_previews=True
 def do_evaluate(args,models,ckpts,device,split,save_previews=False):
     n=453 if split=='val' else 989
     sc=59 if split=='val' else 118
+    # size = 256 x 256
     ds=SICEPaperDataset(args.root,args.manifest_dir,split,'single',256,True)
     manifest,groups,scene_list=manifest_info(Path(args.manifest_dir),split)
     if len(ds)!=n or len(manifest)!=n or len(scene_list)!=sc:
@@ -83,7 +89,7 @@ def do_evaluate(args,models,ckpts,device,split,save_previews=False):
     out=Path(args.out)
     if out.exists() or Path(args.archive).exists():raise FileExistsError('Refusing overwrite')
     out.mkdir(parents=True)
-    # Preview selection fixed BEFORE examining model predictions; no cherry picking.
+    # Preview selection fixed before examining model predictions; no cherry picking.
     chosen={}
     if save_previews:
         for sid in sorted(scene_list)[:args.preview_scenes]:
